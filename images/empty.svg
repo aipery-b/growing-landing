@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" role="img" aria-label="Проекты не найдены">
-  <path d="M30 55 h50 l12 14 h78 a8 8 0 0 1 8 8 v58 a8 8 0 0 1 -8 8 h-140 a8 8 0 0 1 -8 -8 v-72 a8 8 0 0 1 8 -8z" fill="#d9ccff"/>
-  <rect x="22" y="72" width="156" height="72" rx="10" fill="#b9a4ff"/>
-  <circle cx="108" cy="104" r="20" fill="none" stroke="#fff" stroke-width="7"/>
-  <line x1="123" y1="119" x2="138" y2="134" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-  <path d="M150 28 l6 -12 M164 40 l12 -6 M138 20 l0 -12" stroke="#7455e8" stroke-width="4" stroke-linecap="round"/>
-</svg>
