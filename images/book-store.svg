@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Превью проекта book-store">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcf5ed"/><stop offset="1" stop-color="#8fdcbf"/></linearGradient></defs>
+  <rect width="400" height="250" fill="url(#g)"/>
+  <rect x="120" y="70" width="160" height="120" rx="16" fill="#fff"/>
+  <path d="M150 70 q0 -28 50 -28 q50 0 50 28" fill="none" stroke="#1f9d73" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="165" cy="120" r="12" fill="#8fdcbf"/><circle cx="200" cy="120" r="12" fill="#1f9d73"/><circle cx="235" cy="120" r="12" fill="#8fdcbf"/>
+  <rect x="150" y="150" width="100" height="12" rx="6" fill="#8fdcbf"/>
+  <text x="372" y="236" text-anchor="end" font-family="Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff" opacity=".75">05</text>
+</svg>
