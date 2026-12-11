@@ -664,7 +664,6 @@ function sortProjects(projectList, sortBy = "default") {
 }
 
 // 13
-// задания 03–04
 
 function searchProjects(projectList, query = "") {
     query = query.trim().toLowerCase();
@@ -677,7 +676,6 @@ function searchProjects(projectList, query = "") {
 }
 
 
-// ---------- Задание 12
 
 function updateCounter(count) {
     countEl.textContent = count;
@@ -696,8 +694,6 @@ function updateEmptyState(projectList) {
 }
 
 
-// ---------- Задание 15
-
 function updateProjects() {
     let result = projects;                         // 1. берём все проекты
 
@@ -712,7 +708,6 @@ function updateProjects() {
 }
 
 
-// ---------- Задание 13
 
 function showMore() {
     limit += 4;
