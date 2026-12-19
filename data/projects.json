@@ -1,0 +1,169 @@
+[
+  {
+    "id": 1,
+    "title": "Travel Landing",
+    "description": "Лендинг туристического сервиса с галереей направлений.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 5,
+    "year": 2025,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Shop Online",
+    "description": "Интернет-магазин с каталогом, корзиной и оформлением заказа.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React"
+    ],
+    "rating": 5,
+    "year": 2025,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Task Manager",
+    "description": "Приложение для списка задач с отметками о выполнении.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "React"
+    ],
+    "rating": 4,
+    "year": 2024,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 4,
+    "title": "Coffee House",
+    "description": "Лендинг кофейни с меню, ценами и формой бронирования.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2024,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Book Store",
+    "description": "Магазин книг с поиском по жанрам и карточками товаров.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2023,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 6,
+    "title": "Weather App",
+    "description": "Приложение погоды: температура и прогноз на несколько дней.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 5,
+    "year": 2026,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 7,
+    "title": "Creative Studio",
+    "description": "Лендинг креативной студии с портфолио и контактами.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 3,
+    "year": 2023,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 8,
+    "title": "Sneaker Shop",
+    "description": "Магазин кроссовок с фильтрами по размеру и бренду.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "React"
+    ],
+    "rating": 4,
+    "year": 2026,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 9,
+    "title": "Quiz App",
+    "description": "Приложение-викторина с подсчётом баллов и результатами.",
+    "category": "app",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 3,
+    "year": 2025,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 10,
+    "title": "Fitness Club",
+    "description": "Лендинг фитнес-клуба с расписанием занятий и тарифами.",
+    "category": "landing",
+    "technologies": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "rating": 4,
+    "year": 2026,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 11,
+    "title": "Flower Market",
+    "description": "Магазин цветов с каталогом букетов и доставкой.",
+    "category": "shop",
+    "technologies": [
+      "HTML",
+      "CSS"
+    ],
+    "rating": 2,
+    "year": 2023,
+    "image": "images/dog.jpg"
+  },
+  {
+    "id": 12,
+    "title": "Analytics Dashboard",
+    "description": "Панель аналитики с графиками и таблицами для бизнеса.",
+    "category": "app",
+    "technologies": [
+      "CSS",
+      "JavaScript",
+      "React"
+    ],
+    "rating": 5,
+    "year": 2025,
+    "image": "images/dog.jpg"
+  }
+]

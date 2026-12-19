@@ -294,8 +294,9 @@ renderServices(developer.services);
 developer.services[0].title = oldTitle;
 renderServices(developer.services);
 
+// 14 - сохранение темы
+const THEME_KEY = "growing_theme";
 const themeBtn = document.querySelector(".theme-toggle");
-console.log(themeBtn);
 
 function updateThemeButton() {
     const isDark = document.body.classList.contains("dark");
@@ -304,11 +305,18 @@ function updateThemeButton() {
     themeBtn.setAttribute("aria-pressed", String(isDark));
 }
 
-themeBtn.addEventListener("click", (event) => {
-    console.log(event.type, event.target);
-    document.body.classList.toggle("dark");
+// Восстанавливаем тему при загрузке страницы
+if (localStorage.getItem(THEME_KEY) === "dark") {
+    document.body.classList.add("dark");
+}
+updateThemeButton();
+
+themeBtn.addEventListener("click", () => {
+    const isDark = document.body.classList.toggle("dark");
+    localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
     updateThemeButton();
 });
+
 
 const questions = document.querySelectorAll(".faq-question");
 console.log(questions.length);
@@ -377,7 +385,37 @@ function prevSlide() {
 document.querySelector("#prev-review").addEventListener("click", prevSlide);
 document.querySelector("#next-review").addEventListener("click", nextSlide);
 
-updateThemeButton();
+// автослайдер
+const reviewCard = document.querySelector("#review-card");
+let sliderTimerId = null;
+
+function startAutoSlider() {
+    if (sliderTimerId !== null) return; // защита от повторного запуска
+    sliderTimerId = setInterval(nextSlide, 5000 );
+}
+
+function stopAutoSlider() {
+    clearInterval(sliderTimerId);
+    sliderTimerId = null;
+}
+
+if (reviewCard) {
+    reviewCard.addEventListener("mouseenter", stopAutoSlider); // пауза
+    reviewCard.addEventListener("mouseleave", startAutoSlider);
+}
+
+// Перезапускаем таймер при ручном переключении кнопками
+document.querySelector("#prev-review").addEventListener("click", () => {
+    stopAutoSlider();
+    startAutoSlider();
+});
+document.querySelector("#next-review").addEventListener("click", () => {
+    stopAutoSlider();
+    startAutoSlider();
+});
+
+startAutoSlider();
+
 renderSlide();
 
 
@@ -529,11 +567,45 @@ const hasPython = projects.some((project) => project.technologies.includes("Pyth
 console.log("Есть проект с React:", hasReact);   // true
 console.log("Есть проект с Python:", hasPython); // false
 
-let query = "";           // текст из поля поиска (лаб. №13)
-let category = "all";      // all | landing | shop | app
-let technology = "all";    // all | HTML | CSS | JavaScript | React
-let sortBy = "default";    // default | name-asc | name-desc | rating-desc | year-desc
-let limit = 4;             // сколько карточек показываем сейчас
+// избранные проекты + сохранение фильтров
+const FILTERS_KEY = "growing_filters";
+const FAVORITES_KEY = "growing_favorites";
+
+const savedFilters = JSON.parse(localStorage.getItem(FILTERS_KEY) ?? "{}");
+let favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY) ?? "[]");
+
+let query = "";
+let category = savedFilters.category || "all";
+let technology = savedFilters.technology || "all";
+let sortBy = savedFilters.sortBy || "default";
+let limit = 4;
+
+const favCountEl = document.getElementById("fav-count");
+
+function saveFilters() {
+    localStorage.setItem(FILTERS_KEY, JSON.stringify({
+        category,
+        technology,
+        sortBy
+    }));
+}
+
+function updateFavoritesCounter() {
+    if (favCountEl) {
+        favCountEl.textContent = favorites.length;
+    }
+}
+
+function toggleFavorite(projectId) {
+    if (favorites.includes(projectId)) {
+        favorites = favorites.filter((id) => id !== projectId);
+    } else {
+        favorites.push(projectId);
+    }
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+    updateFavoritesCounter();
+    updateProjects();
+}
 
 const projectsList = document.getElementById("projects-list");
 const categoryButtons = document.querySelectorAll(".category");
@@ -602,6 +674,20 @@ function createProjectCard(project) {
     card.appendChild(img);
     card.appendChild(body);
 
+    // кнопка избранная
+
+    const favBtn = document.createElement("button");
+    favBtn.type = "button";
+    favBtn.classList.add("fav-btn");
+    const isFav = favorites.includes(project.id);
+    favBtn.classList.toggle("active", isFav);
+    favBtn.textContent = isFav ? "★" : "☆";
+    favBtn.setAttribute("aria-label", isFav ? "Убрать из избранного" : "Добавить в избранное");
+    favBtn.setAttribute("aria-pressed", String(isFav));
+    favBtn.addEventListener("click", () => toggleFavorite(project.id));
+
+    card.appendChild(favBtn);
+
     return card;
 }
 
@@ -624,6 +710,9 @@ function renderProjects(projectList, limit = 4) {
 function filterProjects(projectList, category = "all") {
     if (category === "all") {
         return projectList;
+    }
+    if (category === "favorites") {
+        return projectList.filter((project) => favorites.includes(project.id));
     }
     return projectList.filter((project) => project.category === category);
 }
@@ -714,11 +803,22 @@ function showMore() {
     updateProjects();
 }
 
-searchInput.addEventListener("input", () => {
+// дебаунс
+function debounce(fn, delay = 300) {
+    let timerId = null;
+    return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), delay);
+    };
+}
+
+const handleSearchDebounced = debounce(() => {
     query = searchInput.value;
     limit = 4;
     updateProjects();
-});
+}, 300);
+
+searchInput.addEventListener("input", handleSearchDebounced);
 
 clearSearchBtn.addEventListener("click", () => {
     searchInput.value = "";
@@ -733,32 +833,37 @@ categoryButtons.forEach((btn) => {
         categoryButtons.forEach((other) => other.classList.remove("active"));
         btn.classList.add("active");
 
-        category = btn.dataset.category; // читаем data-category из HTML
-        limit = 4;                       // при смене фильтра начинаем с 4 карточек
+        category = btn.dataset.category;
+        limit = 4;
+        saveFilters();
         updateProjects();
     });
 });
 
-// Выбор технологии (change срабатывает, когда выбрали другой пункт)
 techSelect.addEventListener("change", () => {
     technology = techSelect.value;
     limit = 4;
+    saveFilters();
     updateProjects();
 });
 
-// Выбор сортировки
 sortSelect.addEventListener("change", () => {
     sortBy = sortSelect.value;
     limit = 4;
+    saveFilters();
     updateProjects();
 });
 
-// Кнопка «Показать ещё»
 showMoreBtn.addEventListener("click", showMore);
 
-// Начальный вызов — после подключения всех событий: при загрузке видим 4 карточки из 12
-updateProjects();
+categoryButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.category === category);
+});
+techSelect.value = technology;
+sortSelect.value = sortBy;
+updateFavoritesCounter();
 
+updateProjects();
 
 
 // ---------- Задание 06
@@ -906,10 +1011,86 @@ function clearFormState() {
     messageCount.textContent = "0";
 }
 
-// ---------- Задания 07 и 13
 
-form.addEventListener("submit", (event) => {
-    event.preventDefault(); // не даём странице перезагрузиться
+// 14
+
+const DRAFT_KEY = "growing_form_draft";
+const submitBtn = document.querySelector("#submit-btn");
+const submitSpinner = document.querySelector("#submit-spinner");
+const submitText = document.querySelector("#submit-text");
+
+// Управление состояниями интерфейса формы: loading | success | error | idle
+function setFormStatus(state, text = "") {
+    formFeedback.textContent = text;
+    formFeedback.className = "form-feedback";
+    if (state !== "idle" && text) {
+        formFeedback.classList.add(state);
+    }
+
+    const isLoading = state === "loading";
+    if (submitBtn) submitBtn.disabled = isLoading;
+    if (submitSpinner) submitSpinner.classList.toggle("hidden", !isLoading);
+    if (submitText) submitText.textContent = isLoading ? "Отправка..." : "Отправить заявку";
+}
+
+// Сохранение черновика формы в localStorage
+function saveFormDraft() {
+    const draft = {
+        name: nameInput.value,
+        email: emailInput.value,
+        phone: phoneInput.value,
+        service: serviceSelect.value,
+        message: messageInput.value
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+}
+
+// Восстановление черновика при открытии страницы
+function restoreFormDraft() {
+    const rawDraft = localStorage.getItem(DRAFT_KEY);
+    if (!rawDraft) return;
+
+    try {
+        const draft = JSON.parse(rawDraft);
+        if (draft.name) nameInput.value = draft.name;
+        if (draft.email) emailInput.value = draft.email;
+        if (draft.phone) phoneInput.value = draft.phone;
+        if (draft.service) serviceSelect.value = draft.service;
+        if (draft.message) {
+            messageInput.value = draft.message;
+            updateMessageCounter();
+        }
+    } catch (err) {
+        console.warn("Не удалось прочитать черновик формы:", err);
+    }
+}
+
+restoreFormDraft();
+
+form.addEventListener("input", () => {
+    setFormStatus("idle", "");
+    saveFormDraft();
+});
+form.addEventListener("change", saveFormDraft);
+
+// Имитация отправки запроса на сервер через Promise + setTimeout
+function fakeSendForm(payload) {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            // Имитируем успешную отправку (90% случаев) или сетевую ошибку (10%)
+            const isSuccess = Math.random() > 0.1;
+            if (isSuccess) {
+                resolve({ status: "ok", received: payload });
+            } else {
+                reject(new Error("Ошибка сети. Попробуйте отправить заявку ещё раз."));
+            }
+        }, 1200);
+    });
+}
+
+// Асинхронная отправка формы с try / catch / finally
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
     const isName = validateName();
     const isEmail = validateEmail();
@@ -919,20 +1100,33 @@ form.addEventListener("submit", (event) => {
     const isAgreement = validateAgreement();
 
     const isValid = isName && isEmail && isPhone && isService && isMessage && isAgreement;
-
     if (!isValid) {
-        formFeedback.textContent = "";
+        setFormStatus("idle", "");
         return;
     }
 
     const data = Object.fromEntries(new FormData(form));
-    console.log("Отправляемые данные:", data);
+    setFormStatus("loading", "Отправляем заявку, подождите...");
 
-   
-    form.reset();          
-    clearFormState();     
-    formFeedback.textContent = "Заявка успешно отправлена!";
+    try {
+        const response = await fakeSendForm(data);
+        console.log("Ответ сервера:", response);
+
+        form.reset();
+        clearFormState();
+        localStorage.removeItem(DRAFT_KEY);
+        setFormStatus("success", "Заявка успешно отправлена!");
+    } catch (error) {
+        console.error("Ошибка отправки формы:", error);
+        setFormStatus("error", error.message || "Не удалось отправить форму.");
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitSpinner) submitSpinner.classList.add("hidden");
+        if (submitText) submitText.textContent = "Отправить заявку";
+    }
 });
+
+
 
 
 // ---------- Задание 14
@@ -940,7 +1134,7 @@ form.addEventListener("submit", (event) => {
 function orderService(button) {
     const service = button.dataset.service;   
 
-    serviceSelect.value = service;           
+    serviceSelect.value = service;          
     const index = serviceSelect.selectedIndex;
     if (index <= 0) {
        

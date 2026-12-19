@@ -4,23 +4,45 @@
 
 ## Как запустить проект
 
-1. Открой папку проекта в редакторе кода (например, VS Code).
-2. Открой файл `index.html` в браузере. Для удобства можешь использовать расширение Live Server.
-3. Изучи структуру страницы и стили в `css/styles.css`.
-4. На каждом занятии выполняй задания и проверяй результат в браузере.
+> ⚠️ С лабораторной №15 сайт загружает данные через `fetch()` и использует ES Modules, поэтому
+> **двойной клик по `index.html` (адрес `file://`) больше не работает** — браузер заблокирует запросы.
+> Запускайте сайт через локальный сервер.
 
-> Некоторые кнопки и поля пока неактивны. Ты подключишь их с помощью JavaScript на соответствующих занятиях.
+1. Откройте папку проекта в VS Code.
+2. Установите расширение **Live Server** (Ritwick Dey).
+3. Нажмите правой кнопкой на `index.html` → **Open with Live Server**.
+4. Сайт откроется по адресу вида `http://127.0.0.1:5500/`. Для проверки откройте DevTools (F12).
 
 ## Структура проекта
 
 ```text
-Growing_Landing/
-├── index.html          # Главная страница
+14_web/
+├── index.html            # Главная страница (подключает только js/main.js)
 ├── css/
-│   └── styles.css      # Стили сайта и адаптивность
-├── js/
-│   └── script.js       # Твой JavaScript-код
-└── README.md           # Описание проекта и задания
+│   └── styles.css        # Стили сайта; оформление лаб. №15 — в самом конце файла
+├── data/                 # Лаб. 15: данные в формате JSON
+│   ├── projects.json
+│   ├── services.json
+│   └── reviews.json
+├── images/
+│   └── dog.jpg
+├── js/                   # Лаб. 15: код разделён на ES-модули
+│   ├── main.js           # точка входа, запуск приложения
+│   ├── api.js            # requestJSON(), loadJSON() — работа с Fetch API
+│   ├── content.js        # загрузка 3 JSON (Promise.all), состояния, Retry
+│   ├── ui.js             # showState(): Loading / Error / Empty / Success
+│   ├── blog.js           # Blog: JSONPlaceholder, поиск, автор, комментарии
+│   ├── playground.js     # учебные запросы GET / POST / PUT / PATCH / DELETE
+│   ├── projects.js       # проекты: фильтры, поиск, сортировка, избранное
+│   ├── services.js       # карточки услуг
+│   ├── reviews.js        # слайдер отзывов
+│   ├── profile.js        # блок «Обо мне», навыки, статистика
+│   ├── form.js           # форма: валидация, маска телефона, черновик
+│   ├── theme.js          # светлая / тёмная тема
+│   ├── faq.js            # аккордеон FAQ
+│   ├── storage.js        # localStorage
+│   └── utils.js          # debounce
+└── README.md
 ```
 
 На лекции №6 ты самостоятельно добавишь страницу `about.html`.
@@ -96,6 +118,47 @@ git remote add origin https://github.com/USERNAME/growing-landing.git
 git branch -M main
 git push -u origin main    # отправка на GitHub
 ```
+
+## Лабораторная №15: Fetch API, ES Modules и GitHub Pages
+
+**Описание.** Growing Landing — адаптивный сайт-портфолио, который динамически загружает данные
+и опубликован на GitHub Pages.
+
+**Технологии:** HTML5, CSS3, JavaScript (ES Modules), Fetch API, JSON, JSONPlaceholder, Git, GitHub Pages.
+
+**Что реализовано**
+
+- Проекты, услуги и отзывы загружаются из `data/*.json` через Fetch API (`Promise.all`).
+- Состояния интерфейса Loading, Error, Empty и Success, кнопка «Повторить» с защитой от повторных запросов.
+- Раздел **Blog**: публикации и авторы из JSONPlaceholder, поиск по заголовку, фильтр по автору,
+  «Показать ещё» (по 6) и комментарии к каждой публикации.
+- Код разделён на ES-модули, единая точка входа — `js/main.js`.
+- Учебные запросы GET / POST / PUT / PATCH / DELETE: откройте Console и выполните `runHttpDemo()`.
+- Сохранён весь прежний функционал: тема, FAQ, слайдер, поиск, фильтры, сортировка, избранное,
+  форма с валидацией, черновик и debounce.
+
+**Запуск:** через Live Server (см. выше), не через `file://`.
+
+**Скриншоты**
+
+<!-- Положите скриншоты в папку docs/ и замените строку ниже на настоящие картинки: -->
+<!-- ![Главная страница](docs/screenshot-home.png) -->
+<!-- ![Раздел Blog](docs/screenshot-blog.png) -->
+_Скриншоты добавляются после запуска проекта (docs/screenshot-home.png, docs/screenshot-blog.png)._
+
+**Опубликованный сайт:** https://aipery-b.github.io/growing-landing/
+
+**Публикация на GitHub Pages**
+
+```bash
+git status
+git add .
+git commit -m "Complete laboratory work 15"
+git push
+```
+
+Затем: репозиторий → **Settings → Pages → Deploy from a branch → `main` → `/ (root)` → Save**.
+Подождите, пока во вкладке **Actions** появится зелёная галочка, и откройте ссылку выше.
 
 ---
 

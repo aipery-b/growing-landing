@@ -6,7 +6,9 @@
     <meta name="description" content="Учебный проект Growing Landing — портфолио веб-разработчика">
     <title>Growing Landing — портфолио</title>
     <link rel="stylesheet" href="css/styles.css">
-    <script src="js/script.js" defer></script>
+    <!-- Лаб. №15, задание 11: подключаем ТОЛЬКО точку входа как ES-модуль.
+         Остальные файлы из js/ подтянутся сами через import. -->
+    <script type="module" src="./js/main.js"></script>
 </head>
 <body>
 <header class="header" id="top">
@@ -16,7 +18,7 @@
         <label class="burger" for="nav-toggle"
                aria-label="Открыть или закрыть меню"><span></span><span></span><span></span></label>
         <nav class="nav" aria-label="Основная навигация">
-            <a href="#about">Обо мне</a><a href="#services">Услуги</a><a href="#projects">Проекты</a><a href="#contact">Контакты</a>
+            <a href="#about">Обо мне</a><a href="#services">Услуги</a><a href="#projects">Проекты</a><a href="#blog">Blog</a><a href="#contact">Контакты</a>
         </nav>
         <button class="theme-toggle" type="button" id="theme-toggle"
                 aria-label="Переключить на тёмную тему" aria-pressed="false">☾
@@ -95,9 +97,18 @@
             <div class="section-heading">
                 <div><p class="section-label">02 / Чем занимаюсь</p>
                     <h2>Что я могу <em>создать.</em></h2></div>
-                <p class="section-intro">Пока карточки статические. Позже будем управлять содержимым с помощью
-                    JavaScript.</p></div>
-            <div class="cards" id="services-list"></div>
+                <p class="section-intro">Карточки услуг загружаются из файла <code>data/services.json</code> через
+                    Fetch API.</p></div>
+
+            <!-- Лаб. №15, задание 6: статус + кнопка «Повторить» + контейнер с данными.
+                 Статус и Retry управляются функцией showState() из js/ui.js -->
+            <p class="data-status" id="services-status" role="status">Загрузка...</p>
+            <button type="button" class="button button-outline retry-btn" id="services-retry" data-retry="content" hidden>
+                Повторить
+            </button>
+            <div id="services-content" hidden>
+                <div class="cards" id="services-list"></div>
+            </div>
         </div>
     </section>
 
@@ -110,9 +121,16 @@
         <div class="section-heading">
             <div><p class="section-label">03 / Портфолио</p>
                 <h2>Мои <em>проекты.</em></h2></div>
-            <p class="section-intro">Карточки создаются из массива объектов с помощью JavaScript. Ищите по тексту, выбирайте
-                категорию, технологию и сортировку — все условия работают вместе.</p></div>
+            <p class="section-intro">Карточки создаются из файла <code>data/projects.json</code> с помощью JavaScript.
+                Ищите по тексту, выбирайте категорию, технологию и сортировку — все условия работают вместе.</p></div>
 
+        <!-- Лаб. №15, задание 6: статус, Retry и обёртка #projects-content (прячется при Loading/Error/Empty) -->
+        <p class="data-status" id="projects-status" role="status">Загрузка...</p>
+        <button type="button" class="button button-outline retry-btn" id="projects-retry" data-retry="content" hidden>
+            Повторить
+        </button>
+
+        <div id="projects-content" hidden>
         <div class="portfolio-controls" aria-label="Поиск, фильтры и сортировка проектов">
             <!-- Лаб. №13: поиск по названию, описанию и технологиям + кнопка очистки -->
             <div class="search-field">
@@ -131,6 +149,7 @@
                 <button type="button" class="filter-button category" data-category="landing">Лендинги</button>
                 <button type="button" class="filter-button category" data-category="shop">Магазины</button>
                 <button type="button" class="filter-button category" data-category="app">Приложения</button>
+                <button type="button" class="category" data-category="favorites">★ Избранное (<span id="fav-count">0</span>)</button>
             </div>
 
             <div class="portfolio-selects">
@@ -175,6 +194,7 @@
         <div class="show-more-wrap">
             <button id="show-more" type="button" class="button button-primary btn-primary hidden">Показать ещё</button>
         </div>
+        </div><!-- /#projects-content -->
     </section>
 
     <section class="section section-soft" id="statistics">
@@ -228,25 +248,42 @@
     <section class="section section-soft" id="reviews">
         <div class="container">
             <div class="section-heading">
-                <div><p class="section-label">06 / Отзывы</p>
-                    <h2>Что говорят <em>обо мне.</em></h2></div>
-                <p class="section-intro">Подготовленный HTML-блок. На лекции №11 превратим его в слайдер.</p></div>
-            <div class="review-card" id="review-card">
-                <div class="review-stars" aria-label="Пять звёзд">★★★★★</div>
-                <blockquote id="review-text">«Аккуратный адаптивный сайт и приятный интерфейс. Отличная учебная
-                    работа!»
-                </blockquote>
-                <div class="review-person"><span class="review-avatar" aria-hidden="true">АМ</span>
-                    <div><strong id="review-author">Алина М.</strong><span
-                            id="review-role">Учебный отзыв (вымышленный)</span></div>
-                </div>
-            </div>
-            <div class="review-controls"><span id="review-counter">01 / 03</span>
                 <div>
-                    <button type="button" id="prev-review" aria-label="Предыдущий отзыв">←</button>
-                    <button type="button" id="next-review" aria-label="Следующий отзыв">→</button>
+                    <p class="section-label">06 / Отзывы</p>
+                    <h2>Что говорят <em>обо мне.</em></h2>
                 </div>
+                <p class="section-intro">Отзывы загружаются из файла <code>data/reviews.json</code> и листаются слайдером.</p>
             </div>
+
+            <!-- Лаб. №15, задание 6: статус, Retry и обёртка #reviews-content -->
+            <p class="data-status" id="reviews-status" role="status">Загрузка...</p>
+            <button type="button" class="button button-outline retry-btn" id="reviews-retry" data-retry="content" hidden>
+                Повторить
+            </button>
+
+            <div id="reviews-content" hidden>
+                <div class="review-card" id="review-card">
+                    <div class="review-stars" aria-label="Пять звёзд">★★★★★</div>
+                    <blockquote id="review-text">
+                        «Аккуратный адаптивный сайт и приятный интерфейс. Отличная учебная
+                        работа!»
+                    </blockquote>
+                    <div class="review-person">
+                        <span class="review-avatar" aria-hidden="true">АМ</span>
+                        <div>
+                            <strong id="review-author">Алина М.</strong><span id="review-role">Учебный отзыв (вымышленный)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="review-controls">
+                    <span id="review-counter">01 / 03</span>
+                    <div>
+                        <button type="button" id="prev-review" aria-label="Предыдущий отзыв">←</button>
+                        <button type="button" id="next-review" aria-label="Следующий отзыв">→</button>
+                    </div>
+                </div>
+            </div><!-- /#reviews-content -->
         </div>
     </section>
 
@@ -265,9 +302,44 @@
         </div>
     </section>
 
+    <!-- ===== Лаб. №15, задание 9: раздел Blog =====
+         Данные приходят из внешнего REST API (JSONPlaceholder). Карточки создаёт js/blog.js. -->
+    <section class="section container" id="blog">
+        <div class="section-heading">
+            <div><p class="section-label">08 / Блог</p>
+                <h2>Статьи и заметки</em></h2></div>
+            <p class="section-intro">Полезные материалы, новости и обсуждения</p></div>
+
+        <p class="data-status" id="blog-status" role="status">Загрузка...</p>
+        <button type="button" class="button button-outline retry-btn" id="blog-retry" hidden>Повторить</button>
+
+        <div id="blog-content" hidden>
+            <div class="blog-controls">
+                <div class="search-field">
+                    <label for="blog-search">Поиск по заголовку</label>
+                    <input id="blog-search" type="search" placeholder="Поиск" autocomplete="off">
+                </div>
+                <label class="select-field" for="blog-author"><span>Автор</span>
+                    <select id="blog-author" class="select" aria-label="Автор"></select>
+                </label>
+            </div>
+
+            <p class="projects-count" aria-live="polite">Найдено: <strong id="blog-count">0</strong> · Показано:
+                <strong id="blog-visible">0</strong></p>
+
+            <div class="blog-grid" id="blog-list"></div>
+
+            <p class="blog-empty" id="blog-empty" hidden>Ничего не найдено. Измените запрос или выберите другого автора.</p>
+
+            <div class="show-more-wrap">
+                <button id="blog-more" type="button" class="button button-primary">Показать ещё</button>
+            </div>
+        </div>
+    </section>
+
     <section class="section contact-section" id="contact">
         <div class="container contact-grid">
-            <div><p class="section-label">08 / Контакты</p>
+            <div><p class="section-label">09 / Контакты</p>
                 <h2>Есть идея?<br><em>Давайте обсудим.</em></h2>
                 <p>Заполните форму: данные проверяются прямо в браузере. Сервера у проекта нет, поэтому заявка
                     никуда не отправляется — мы только имитируем отправку.</p><a href="mailto:hello@example.com"
@@ -316,8 +388,10 @@
                 </div>
                 <small class="field-error" id="agree-error" aria-live="polite"></small>
 
-                <button class="button button-primary" type="submit">Отправить сообщение ↗</button>
-                <p class="form-note">Сервер не используется: данные остаются в браузере.</p>
+                <button type="submit" id="submit-btn" class="submit-btn">
+                    <span id="submit-spinner" class="spinner hidden" aria-hidden="true"></span>
+                    <span id="submit-text">Отправить заявку</span>
+                </button>
                 <p id="form-feedback" class="form-feedback" aria-live="polite"></p>
             </form>
         </div>

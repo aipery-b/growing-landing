@@ -1396,18 +1396,11 @@ body.dark .faq-item {
 }
 
 
-/* =====================================================================
-   Лабораторная №12: динамическое портфолио «Мои проекты»
-   Кто за что отвечает (простыми словами):
-   .hidden            — прячет любой элемент (Empty State, кнопку «Показать ещё»)
-   .category.active   — подсвечивает выбранную кнопку категории
-   .projects-grid     — Grid: раскладывает карточки по колонкам
-   .project-card      — одна карточка проекта (создаётся в JS)
-   .tech-tag          — маленький тег технологии (HTML, CSS...)
-   .empty-state       — блок «Проекты не найдены»
-   ===================================================================== */
 
-/* Прячем элемент полностью. !important нужен, чтобы перебить display у .button */
+
+
+
+/*12*/
 .hidden {
     display: none !important
 }
@@ -1857,4 +1850,358 @@ body.dark .search-clear:hover {
 
 body.dark .order-btn:hover {
     color: #14141f
+}
+
+
+
+/* ==========================================================================
+   Лабораторная работа №14: Избранное, спиннер и статусы асинхронной формы
+   ========================================================================== */
+
+.project-card {
+    position: relative;
+}
+
+.fav-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: rgba(255, 255, 255, 0.92);
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+    .fav-btn:hover {
+        transform: scale(1.08);
+    }
+
+    .fav-btn.active {
+        color: #f59e0b;
+        border-color: #f59e0b;
+        background: #fffbeb;
+    }
+
+body.dark .fav-btn {
+    background: rgba(15, 23, 42, 0.9);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #94a3b8;
+}
+
+    body.dark .fav-btn.active {
+        color: #fbbf24;
+        border-color: #fbbf24;
+    }
+
+/* Кнопка отправки и спиннер */
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+    .submit-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    animation: spin 0.75s linear infinite;
+}
+
+    .spinner.hidden {
+        display: none;
+    }
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Состояния статуса отправки формы */
+.form-feedback.loading {
+    color: #2563eb;
+}
+
+.form-feedback.success {
+    color: #16a34a;
+}
+
+.form-feedback.error {
+    color: #dc2626;
+}
+
+
+
+
+
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35);
+}
+
+.submit-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+ /* В тёмной теме сохраняем тот же стиль, только мягче подсвечиваем */
+body.dark .submit-btn {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.32);
+}
+
+body.dark .submit-btn:disabled {
+    background: #334155;
+    color: #cbd5e1;
+    box-shadow: none;
+}
+
+
+/* =====================================================================
+   ЛАБОРАТОРНАЯ №15 — всё новое оформление находится в конце файла
+   Fetch API: состояния Loading / Error / Empty, кнопка «Повторить», раздел Blog
+   ===================================================================== */
+
+/* Задание 06: атрибут hidden должен ПРЯТАТЬ элемент, даже если у него есть display (например, у .button) */
+[hidden] {
+    display: none !important
+}
+
+/* Статус загрузки (Loading / Error / Empty) */
+.data-status {
+    margin: 0 0 1rem;
+    padding: 1.1rem 1.3rem;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    text-align: center;
+    font-weight: 700
+}
+
+.data-status[data-state="loading"] {
+    border-color: #d9ccff;
+    background: #faf9ff;
+    color: var(--accent)
+}
+
+.data-status[data-state="error"] {
+    border: 2px solid #f1b5b0;
+    background: #fff3f2;
+    color: #b3261e
+}
+
+.data-status[data-state="empty"] {
+    background: var(--soft)
+}
+
+.retry-btn {
+    margin: 0 0 1.5rem;
+    padding: .75rem 1.2rem
+}
+
+/* Blog: панель управления */
+.blog-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem
+}
+
+.blog-controls .search-field {
+    flex: 1 1 16rem
+}
+
+.blog-controls .search-field input {
+    width: 100%;
+    min-width: 0
+}
+
+/* Blog: сетка карточек — 3 колонки на ПК, 2 на планшете, 1 на телефоне */
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+    align-items: start
+}
+
+.blog-card {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    padding: 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #fff;
+    transition: transform .2s ease, box-shadow .2s ease
+}
+
+.blog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 1rem 2rem #57468b1a
+}
+
+.blog-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    text-transform: capitalize;
+    overflow-wrap: anywhere
+}
+
+.blog-card__text {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.55;
+    overflow-wrap: anywhere
+}
+
+.blog-author {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-weight: 700;
+    font-size: .9rem
+}
+
+.blog-avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: .85rem
+}
+
+.blog-read {
+    align-self: flex-start;
+    padding: .65rem 1rem
+}
+
+/* Blog: комментарии */
+.blog-comments {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding-top: .8rem;
+    border-top: 1px solid var(--border)
+}
+
+.blog-comments .data-status,
+.blog-comments .retry-btn {
+    margin: 0;
+    padding: .7rem .9rem;
+    font-size: .85rem
+}
+
+.blog-comments__list {
+    display: flex;
+    flex-direction: column;
+    gap: .7rem
+}
+
+.blog-comment {
+    padding: .8rem .9rem;
+    border-radius: .8rem;
+    background: var(--soft);
+    font-size: .85rem
+}
+
+.blog-comment strong {
+    display: block;
+    margin-bottom: .25rem;
+    text-transform: capitalize;
+    overflow-wrap: anywhere
+}
+
+.blog-comment p {
+    margin: 0;
+    color: var(--muted);
+    overflow-wrap: anywhere
+}
+
+.blog-empty {
+    padding: 1.5rem;
+    border: 2px dashed #d9ccff;
+    border-radius: var(--radius);
+    text-align: center;
+    color: var(--muted)
+}
+
+@media (max-width: 60rem) {
+    .blog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media (max-width: 40rem) {
+    .blog-grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* Тёмная тема для новых блоков */
+body.dark .blog-card,
+body.dark .blog-controls .search-field input {
+    background: #1c1b38;
+    color: var(--ink)
+}
+
+body.dark .data-status[data-state="loading"] {
+    background: #1c1b38;
+    border-color: var(--border)
+}
+
+body.dark .data-status[data-state="error"] {
+    background: #3a1d24;
+    border-color: #7a2f3a;
+    color: #ffb4ad
+}
+
+body.dark .blog-empty {
+    border-color: var(--border)
 }
